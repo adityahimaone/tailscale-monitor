@@ -40,7 +40,7 @@ const (
 	defaultInterval        = 60 * time.Second
 	defaultSSHTimeout      = 5 * time.Second
 	defaultSSHMac          = "mac-tailscale"
-	defaultSSHTokyo        = "ssh -p 25528 root@jp-tyo01.tryaltare.ai"
+	defaultSSHTokyo        = ""
 	defaultSSHInstabox     = "instabox-vps-1-ts"
 	defaultTermIdleTimeout = 30 * time.Minute
 	defaultTermMaxSessions = 6
@@ -1215,7 +1215,7 @@ func main() {
 		TermIdleTimeout: envDuration("TAILMON_TERM_IDLE_TIMEOUT", defaultTermIdleTimeout),
 		TermMaxSessions: envInt("TAILMON_TERM_MAX_SESSIONS", defaultTermMaxSessions),
 		SSHMac:          envOrDefault("TAILMON_SSH_MAC", defaultSSHMac),
-		SSHTokyo:        envOrDefault("TAILMON_SSH_TOKYO", defaultSSHTokyo),
+		SSHTokyo:        envOrDefault("TAILMON_SSH_TOKYO", defaultSSHTokyo)
 		SSHInstabox:     envOrDefault("TAILMON_SSH_INSTABOX", defaultSSHInstabox),
 		SSHVPS:          strings.TrimSpace(os.Getenv("TAILMON_SSH_VPS")),
 		SSHTargets:      parseSSHTargets(os.Getenv("TAILMON_SSH_TARGETS")),

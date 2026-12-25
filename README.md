@@ -31,7 +31,7 @@ GOOS=linux GOARCH=amd64 go build -o tailmon .
 | `TAILMON_ADDR` | `127.0.0.1:8791` | HTTP listen address |
 | `TAILMON_PASSWORD` | _(empty)_ | Shared dashboard password. When non-empty, enables auth gate on all routes |
 | `TAILMON_SSH_MAC` | `mac-tailscale` | SSH target/alias for Mac node |
-| `TAILMON_SSH_TOKYO` | `ssh -p 25528 root@jp-tyo01.tryaltare.ai` | SSH target/command for Tokyo container node |
+| `TAILMON_SSH_TOKYO` | `ssh -p <port> root@<tokyo-host>` | SSH target/command for Tokyo container node |
 | `TAILMON_SSH_VPS` | _(empty)_ | Optional SSH target for VPS if collector runs off-VPS |
 | `TAILMON_SSH_TARGETS` | _(empty)_ | Comma-separated `host=ssh_target` allowlist map for additional nodes (e.g. `db-vps=root@100.64.0.5,worker=ssh -p 2222 ubuntu@worker-ts`) |
 | `TAILMON_TERMINAL_PIN` | _(empty)_ | Optional secondary PIN required before opening any in-app terminal session |
@@ -78,7 +78,7 @@ curl -H "Authorization: Bearer YOUR_PASSWORD" http://127.0.0.1:8791/api/devices.
    TAILMON_ADDR=127.0.0.1:8791
    TAILMON_PASSWORD=replace-with-strong-random-password
    TAILMON_SSH_MAC=mac-tailscale
-   TAILMON_SSH_TOKYO=ssh -p 25528 root@jp-tyo01.tryaltare.ai
+   TAILMON_SSH_TOKYO=ssh -p <port> root@<tokyo-host>
    ```
 3. Create `/etc/systemd/system/tailmon.service`:
    ```ini
@@ -108,15 +108,15 @@ curl -H "Authorization: Bearer YOUR_PASSWORD" http://127.0.0.1:8791/api/devices.
 
 ---
 
-## Nginx Reverse Proxy (`devices.adityahimaone.space`)
+## Nginx Reverse Proxy (`devices.example.com`)
 
-Create `/etc/nginx/sites-available/devices.adityahimaone.space`:
+Create `/etc/nginx/sites-available/devices.example.com`:
 
 ```nginx
 server {
     listen 80;
     listen [::]:80;
-    server_name devices.adityahimaone.space;
+    server_name devices.example.com;
 
     location /api/terminal/ws {
         proxy_pass http://127.0.0.1:8791;
@@ -145,9 +145,9 @@ server {
 Enable the site and issue TLS via Certbot:
 
 ```sh
-sudo ln -s /etc/nginx/sites-available/devices.adityahimaone.space /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/devices.example.com /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d devices.adityahimaone.space
+sudo certbot --nginx -d devices.example.com
 ```
 
 ---
@@ -156,9 +156,9 @@ sudo certbot --nginx -d devices.adityahimaone.space
 
 Before considering production live, complete these steps on DNS & VPS:
 
-1. Point DNS `A` (and `AAAA` if applicable) record for `devices.adityahimaone.space` to the VPS IP.
+1. Point DNS `A` (and `AAAA` if applicable) record for `devices.example.com` to the VPS IP.
 2. Cross-compile `tailmon` for Linux (`GOOS=linux GOARCH=amd64 go build -o tailmon .`) and upload it to the VPS.
 3. Create `/etc/tailmon.env` (`chmod 600`) with a strong `TAILMON_PASSWORD`.
-4. Verify SSH non-interactive (`BatchMode=yes`) connectivity from the VPS user running `tailmon` to both `mac-tailscale` and `ssh -p 25528 root@jp-tyo01.tryaltare.ai`.
-5. Start `tailmon.service`, configure the nginx site above, and run `certbot --nginx -d devices.adityahimaone.space`.
-6. Open `https://devices.adityahimaone.space`, unlock with `TAILMON_PASSWORD`, and confirm all 9 devices and specs render cleanly.
+4. Verify SSH non-interactive (`BatchMode=yes`) connectivity from the VPS user running `tailmon` to both `mac-tailscale` and `ssh -p <port> root@<tokyo-host>`.
+5. Start `tailmon.service`, configure the nginx site above, and run `certbot --nginx -d devices.example.com`.
+6. Open `https://devices.example.com`, unlock with `TAILMON_PASSWORD`, and confirm all 9 devices and specs render cleanly.
